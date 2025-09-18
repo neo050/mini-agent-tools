@@ -1,0 +1,30 @@
+{
+    "name": "mini-agent-backend",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "nodemon src/server.js",
+        "start": "node src/server.js",
+        "ingest": "node src/scripts/ingest.js"
+    },
+    "dependencies": {
+        "@langchain/community": "0.2.28",
+        "@langchain/openai": "0.2.5",
+        "@langchain/textsplitters": "0.0.3",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.5",
+        "express": "^4.19.2",
+        "langchain": "0.2.19",
+        "mammoth": "^1.10.0",
+        "openai": "^4.56.0",
+        "pdf-parse": "^1.1.1",
+        "pg": "^8.11.3",
+        "pgvector": "^0.1.8"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.0"
+    },
+    "overrides": {
+        "ignore": "^5.3.1"
+    }
+}

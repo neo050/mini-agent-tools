@@ -1,0 +1,58 @@
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+    # If port 5432 is taken on host, change to "5433:5432"
+    ports:
+      - "${PG_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata17:/var/lib/postgresql/data
+      # Run init SQL (creates the vector extension on first start)
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Simple readiness check
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-appdb}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Optional admin UI
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-adminadmin}
+    ports:
+      - "${PGADMIN_HOST_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+
+# Optional app container (uncomment and adapt to  app)
+# app:
+#   build:
+#     context: ./app
+#     dockerfile: Dockerfile
+#   container_name: mini-agent-app
+#   restart: unless-stopped
+#   env_file:
+#     - .env
+#   environment:
+#     # Inside Docker network, use hostname "db" (service name)
+#     DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@db:5432/appdb?sslmode=disable}
+#   depends_on:
+#     db:
+#       condition: service_healthy
+
+volumes:
+  pgdata17:
+  pgadmin_data:
